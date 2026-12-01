@@ -1,0 +1,140 @@
+// ============================================================
+// Task 1: Hospital Patient Registration System
+// Hash Table of size 10 | Hash Function: Patient ID % Table Size
+// Collision handling: Separate Chaining (linked list per slot)
+// ============================================================
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int TABLE_SIZE = 10;
+
+// One patient record, also a node in a chain
+struct Node {
+    int id;
+    string patientName;
+    string disease;
+    Node* next;
+
+    Node(int i, string a, string b) {
+        id = i;
+        patientName = a;
+        disease = b;
+        next = NULL;
+    }
+};
+
+class HashTable {
+private:
+    Node* table[TABLE_SIZE];
+
+    int hashFunction(int key) {
+        return key % TABLE_SIZE;
+    }
+
+public:
+    HashTable() {
+        for (int i = 0; i < TABLE_SIZE; i++)
+            table[i] = NULL;
+    }
+
+    ~HashTable() {
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            Node* cur = table[i];
+            while (cur != NULL) {
+                Node* temp = cur;
+                cur = cur->next;
+                delete temp;
+            }
+        }
+    }
+
+    // Insert at the end of the chain
+    void insert(int id, string a, string b) {
+        int index = hashFunction(id);
+        Node* newNode = new Node(id, a, b);
+
+        if (table[index] == NULL) {
+            table[index] = newNode;
+        } else {
+            Node* cur = table[index];
+            while (cur->next != NULL)
+                cur = cur->next;
+            cur->next = newNode;
+            cout << "  (Collision at index " << index << " for ID " << id << " - chained)\n";
+        }
+    }
+
+    // Search by ID
+    void search(int id) {
+        int index = hashFunction(id);
+        Node* cur = table[index];
+        while (cur != NULL) {
+            if (cur->id == id) {
+                cout << "Found at index " << index << ": "
+                     << cur->id << " | " << cur->patientName << " | " << cur->disease << endl;
+                return;
+            }
+            cur = cur->next;
+        }
+        cout << "ID " << id << " not found.\n";
+    }
+
+    // Delete by ID
+    void remove(int id) {
+        int index = hashFunction(id);
+        Node* cur = table[index];
+        Node* prev = NULL;
+        while (cur != NULL) {
+            if (cur->id == id) {
+                if (prev == NULL) table[index] = cur->next;
+                else prev->next = cur->next;
+                delete cur;
+                cout << "ID " << id << " deleted.\n";
+                return;
+            }
+            prev = cur;
+            cur = cur->next;
+        }
+        cout << "ID " << id << " not found.\n";
+    }
+
+    void display() {
+        cout << "\n----- Hash Table -----\n";
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            cout << "[" << i << "] ";
+            Node* cur = table[i];
+            if (cur == NULL) cout << "Empty";
+            while (cur != NULL) {
+                cout << "(" << cur->id << ", " << cur->patientName << ", " << cur->disease << ")";
+                if (cur->next != NULL) cout << " -> ";
+                cur = cur->next;
+            }
+            cout << endl;
+        }
+    }
+};
+
+int main() {
+    HashTable ht;
+
+    cout << "Inserting records...\n";
+    ht.insert(201, "Ahmed", "Fever");
+    ht.insert(211, "Sara", "Flu");
+    ht.insert(221, "Ali", "Diabetes");
+    ht.insert(205, "Hassan", "Allergy");
+    ht.insert(215, "Ayesha", "Asthma");
+    ht.insert(208, "Bilal", "Fever");
+    ht.display();
+
+    cout << "\n--- Search ---\n";
+    ht.search(211);
+    ht.search(205);
+    ht.search(999);
+
+    cout << "\n--- Delete ---\n";
+    ht.remove(211);
+    ht.display();
+
+    return 0;
+}
